@@ -30,6 +30,7 @@
     .image-zoom-close{position:absolute;top:18px;right:22px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#51483f;font-size:28px;line-height:1;cursor:pointer}
     .image-zoom-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#fff;font-size:12px}
     .cotsheet-gallery{height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:20px;align-items:start}.cotsheet-color{min-width:0;text-align:center;background:#fff;border:1px solid #e7e8df;border-radius:12px;padding:10px;color:var(--brown);font-size:12px;font-weight:bold}.cotsheet-color img{display:block;width:100%;height:150px;object-fit:contain;cursor:zoom-in}.cotsheet-sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.cotsheet-sizes div{display:flex;flex-direction:column;gap:3px;background:var(--sage-pale);border:1px solid #e2e5dc;border-radius:10px;padding:12px}.cotsheet-sizes b{font-size:12px;color:var(--sage-dark)}.cotsheet-sizes span{font-size:13px;color:var(--brown)}
+    .order-modal{position:fixed;inset:0;z-index:10000;background:rgba(28,31,26,.72);display:none;align-items:center;justify-content:center;padding:18px}.order-modal.open{display:flex}.order-panel{width:min(100%,560px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0004}.order-panel h2{font-family:Georgia,serif;font-weight:normal;color:var(--brown);font-size:28px;margin:0 40px 6px 0}.order-panel p{color:var(--muted);font-size:13px;margin:0 0 16px}.order-close{float:right;border:0;background:var(--sage-pale);color:var(--brown);border-radius:50%;width:38px;height:38px;font-size:24px;cursor:pointer}.order-field{margin:16px 0}.order-field label{display:block;font-size:12px;font-weight:bold;color:var(--brown);margin-bottom:8px}.order-choices{display:flex;flex-wrap:wrap;gap:8px}.order-choice{border:1px solid #d8ddcf;border-radius:10px;background:#fff;color:var(--brown);padding:10px 12px;font-size:12px;cursor:pointer}.order-choice.selected{border-color:var(--sage-dark);background:var(--sage-pale);box-shadow:inset 0 0 0 1px var(--sage-dark)}.order-choice.color-choice{display:flex;align-items:center;gap:8px}.order-choice img{width:42px;height:42px;object-fit:contain}.order-field input,.order-field textarea{width:100%;border:1px solid #d8ddcf;border-radius:10px;padding:11px;font:inherit;color:var(--ink)}.order-field textarea{min-height:72px;resize:vertical}.order-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.order-actions button{flex:1;min-width:180px}.order-help{font-size:11px!important;margin-top:12px!important}.order-error{color:#a33!important;font-size:12px!important;min-height:18px}
     .product-info{padding:24px}.product-info h3{font-family:Georgia,serif;color:var(--brown);font-weight:normal;font-size:22px;margin:0 0 5px}.sku{display:inline-block;margin-bottom:7px;color:var(--sage-dark);font-size:10px;font-weight:bold;letter-spacing:.12em}.product-info p{font-size:14px;color:var(--muted);margin:0 0 12px}.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-weight:bold;font-size:16px;color:var(--brown)}.mini-btn{border:1px solid var(--sage-dark);border-radius:99px;background:white;color:var(--sage-dark);font-size:12px;padding:10px 16px;cursor:pointer}.mini-btn:hover{background:var(--sage-dark);color:#fff}
     .about{display:grid;grid-template-columns:.9fr 1.1fr;gap:52px;align-items:center}.about-art{background:var(--sage-pale);border-radius:20px;min-height:300px;display:grid;place-items:center;font-size:100px}.about-copy p{color:var(--muted);font-size:14px}.about-points{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}.point{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--brown);font-size:12px}.point b{display:block;font-family:Georgia,serif;font-size:16px;font-weight:normal;margin-bottom:3px}
     .order{background:var(--brown);color:#fff;text-align:center;padding:66px 24px}.order .eyebrow{color:#d5e0ce}.order h2{font-family:Georgia,serif;font-size:clamp(32px,4vw,46px);font-weight:normal;line-height:1.15;margin:12px auto;max-width:650px}.order p{color:#e3dbd3;font-size:14px;max-width:520px;margin:0 auto 24px}.order .btn{background:#dbe5d4;color:var(--brown-dark)}.order .btn:hover{background:#fff}
@@ -193,7 +194,75 @@
     function setFilter(value){filters.forEach(button=>button.classList.toggle('active',button.dataset.filter===value));products.forEach(product=>product.hidden=!(value==='all'||product.dataset.category===value));}
     filters.forEach(button=>button.addEventListener('click',()=>setFilter(button.dataset.filter)));
     document.querySelectorAll('[data-filter-link]').forEach(link=>link.addEventListener('click',()=>setFilter(link.dataset.filterLink)));
-    document.querySelectorAll('[data-order]').forEach(button=>button.addEventListener('click',()=>window.open('https://m.me/BabyWorldPH','_blank','noopener')));
+    const orderModal=document.createElement('div');
+    orderModal.className='order-modal';
+    orderModal.innerHTML='<div class="order-panel" role="dialog" aria-modal="true" aria-labelledby="order-title"><button class="order-close" type="button" aria-label="Close">&times;</button><h2 id="order-title">Complete Your Order</h2><p class="order-product-name"></p><div class="order-product-sku sku"></div><div class="order-options"></div><div class="order-field"><label for="order-quantity">Quantity</label><input id="order-quantity" type="number" min="1" step="1" value="1"></div><div class="order-field"><label for="order-notes">Other details (optional)</label><textarea id="order-notes" placeholder="Add any preferred design, variant, or questions here"></textarea></div><p class="order-error" aria-live="polite"></p><div class="order-actions"><button class="btn sage" type="button" data-copy-order>Copy Order & Open Messenger</button><button class="mini-btn" type="button" data-cancel-order>Cancel</button></div><p class="order-help">Your order details will be copied. In Messenger, paste the message and send it to Babyworld to confirm your order.</p></div>';
+    document.body.appendChild(orderModal);
+    const orderPanel=orderModal.querySelector('.order-panel');
+    let activeOrderProduct=null, selectedColor='', selectedSize='';
+    function closeOrder(){orderModal.classList.remove('open');activeOrderProduct=null;}
+    orderModal.querySelector('.order-close').addEventListener('click',closeOrder);
+    orderModal.querySelector('[data-cancel-order]').addEventListener('click',closeOrder);
+    orderModal.addEventListener('click',event=>{if(event.target===orderModal)closeOrder();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeOrder();});
+    function openOrder(button){
+      const product=button.closest('.product');
+      const info=product.querySelector('.product-info');
+      activeOrderProduct=product;selectedColor='';selectedSize='';
+      orderModal.querySelector('.order-product-name').textContent=info.querySelector('h3')?.textContent||'Babyworld product';
+      orderModal.querySelector('.order-product-sku').textContent=info.querySelector('.sku')?.textContent||'';
+      orderModal.querySelector('#order-quantity').value='1';
+      orderModal.querySelector('#order-notes').value='';
+      const options=orderModal.querySelector('.order-options');
+      options.innerHTML='';
+      const colorCards=product.querySelectorAll('.cotsheet-color');
+      const sizeCards=product.querySelectorAll('.cotsheet-sizes > div');
+      if(colorCards.length){
+        const colorField=document.createElement('div');colorField.className='order-field';
+        const colorLabel=document.createElement('label');colorLabel.textContent='Choose a color';colorField.appendChild(colorLabel);
+        const choices=document.createElement('div');choices.className='order-choices';
+        colorCards.forEach(card=>{
+          const img=card.querySelector('img'), name=card.querySelector('span')?.textContent||'Color';
+          const choice=document.createElement('button');choice.type='button';choice.className='order-choice color-choice';
+          const thumb=document.createElement('img');thumb.src=img.src;thumb.alt='';choice.appendChild(thumb);
+          const label=document.createElement('span');label.textContent=name;choice.appendChild(label);
+          choice.addEventListener('click',()=>{selectedColor=name;choices.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));choice.classList.add('selected');});
+          choices.appendChild(choice);
+        });
+        colorField.appendChild(choices);options.appendChild(colorField);
+        const sizeField=document.createElement('div');sizeField.className='order-field';
+        const sizeLabel=document.createElement('label');sizeLabel.textContent='Choose a size';sizeField.appendChild(sizeLabel);
+        const sizeChoices=document.createElement('div');sizeChoices.className='order-choices';
+        sizeCards.forEach(card=>{
+          const labelText=card.innerText.replace(/\s+/g,' ').trim();
+          const choice=document.createElement('button');choice.type='button';choice.className='order-choice';choice.textContent=labelText;
+          choice.addEventListener('click',()=>{selectedSize=labelText;sizeChoices.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));choice.classList.add('selected');});
+          sizeChoices.appendChild(choice);
+        });
+        sizeField.appendChild(sizeChoices);options.appendChild(sizeField);
+      }
+      orderModal.querySelector('.order-error').textContent='';
+      orderModal.classList.add('open');
+      orderModal.querySelector('#order-quantity').focus();
+    }
+    document.querySelectorAll('[data-order]').forEach(button=>button.addEventListener('click',()=>openOrder(button)));
+    orderModal.querySelector('[data-copy-order]').addEventListener('click',async()=>{
+      if(!activeOrderProduct)return;
+      const error=orderModal.querySelector('.order-error');
+      const quantity=Math.max(1,parseInt(orderModal.querySelector('#order-quantity').value,10)||1);
+      if(activeOrderProduct.querySelector('.cotsheet-color')&&(!selectedColor||!selectedSize)){error.textContent='Please choose both a color and a size.';return;}
+      const info=activeOrderProduct.querySelector('.product-info');
+      const title=info.querySelector('h3')?.textContent||'Babyworld product';
+      const sku=info.querySelector('.sku')?.textContent||'';
+      const notes=orderModal.querySelector('#order-notes').value.trim();
+      const message=['Hi Babyworld! I would like to order:','Product: '+title,sku,selectedColor?'Color: '+selectedColor:'',selectedSize?'Size: '+selectedSize:'','Quantity: '+quantity,notes?'Other details: '+notes:'','Please confirm availability and total price. Thank you!'].filter(Boolean).join('\n');
+      let copied=false;
+      try{await navigator.clipboard.writeText(message);copied=true;}catch(e){
+        const fallback=document.createElement('textarea');fallback.value=message;fallback.style.position='fixed';fallback.style.opacity='0';document.body.appendChild(fallback);fallback.select();try{copied=document.execCommand('copy');}catch(err){}fallback.remove();
+      }
+      window.open('https://m.me/BabyWorldPH','_blank','noopener');
+      error.textContent=copied?'Order details copied! Paste them into the Messenger chat and send.':'Messenger opened. Please copy your order details from the form and send them in chat.';
+    });
     const zoomModal=document.createElement('div');
     zoomModal.className='image-zoom-modal';
     zoomModal.id='image-zoom-modal';
