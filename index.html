@@ -264,7 +264,9 @@
       if(!activeOrderProduct)return;
       const error=orderModal.querySelector('.order-error');
       const quantity=Math.max(1,parseInt(orderModal.querySelector('#order-quantity').value,10)||1);
-      if(activeOrderProduct.querySelector('.cotsheet-color')&&(!selectedColor||!selectedSize)){error.textContent='Please choose both a color and a size.';return;}\n      if(activeOrderProduct.querySelector('.set-option')&&!selectedSet){error.textContent='Please choose a set.';return;}\n      if(!activeOrderProduct.querySelector('.cotsheet-color')&&!activeOrderProduct.querySelector('.set-option')&&activeOrderProduct.querySelectorAll('.product-photo img').length>1&&!selectedColor){error.textContent='Please choose a color.';return;}
+      if(activeOrderProduct.querySelector('.cotsheet-color')&&(!selectedColor||!selectedSize)){error.textContent='Please choose both a color and a size.';return;}
+      if(activeOrderProduct.querySelector('.set-option')&&!selectedSet){error.textContent='Please choose a set.';return;}
+      if(!activeOrderProduct.querySelector('.cotsheet-color')&&!activeOrderProduct.querySelector('.set-option')&&activeOrderProduct.querySelectorAll('.product-photo img').length>1&&!selectedColor){error.textContent='Please choose a color.';return;}
       const info=activeOrderProduct.querySelector('.product-info');
       const title=info.querySelector('h3')?.textContent||'Babyworld product';
       const sku=info.querySelector('.sku')?.textContent||'';
