@@ -275,11 +275,33 @@
     }
     document.querySelectorAll('.product').forEach(product=>{
       const bottom=product.querySelector('.product-bottom');
-      if(bottom&&!bottom.querySelector('[data-add-cart]')){const button=document.createElement('button');button.type='button';button.className='mini-btn add-cart-btn';button.dataset.addCart='';button.textContent='Add to Cart';bottom.appendChild(button);}
+      if(bottom&&!bottom.querySelector('[data-add-cart]')){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='mini-btn add-cart-btn';
+        button.dataset.addCart='';
+        button.textContent='Add to Cart';
+        button.addEventListener('click',event=>{
+          event.preventDefault();
+          event.stopPropagation();
+          openOrder(button,'cart');
+        });
+        bottom.appendChild(button);
+      }else if(bottom){
+        const button=bottom.querySelector('[data-add-cart]');
+        button.addEventListener('click',event=>{
+          event.preventDefault();
+          event.stopPropagation();
+          openOrder(button,'cart');
+        });
+      }
     });
-    document.addEventListener('click',event=>{
-      const ask=event.target.closest('[data-order]'),add=event.target.closest('[data-add-cart]');
-      if(ask)openOrder(ask,'single');else if(add)openOrder(add,'cart');
+    document.querySelectorAll('[data-order]').forEach(button=>{
+      button.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        openOrder(button,'single');
+      });
     });
     orderModal.querySelector('[data-copy-order]').addEventListener('click',async()=>{
       if(!activeOrderProduct)return;
