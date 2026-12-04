@@ -225,15 +225,15 @@
     orderModal.className='order-modal';
     orderModal.innerHTML='<div class="order-panel" role="dialog" aria-modal="true" aria-labelledby="order-title"><button class="order-close" type="button" aria-label="Close">&times;</button><h2 id="order-title">Complete Your Order</h2><p class="order-product-name"></p><div class="order-product-sku sku"></div><div class="order-options"></div><div class="order-field"><label for="order-quantity">Quantity</label><input id="order-quantity" type="number" min="1" step="1" value="1"></div><div class="order-field"><label for="order-notes">Other details (optional)</label><textarea id="order-notes" placeholder="Add any preferred design, variant, or questions here"></textarea></div><p class="order-error" aria-live="polite"></p><div class="order-actions"><button class="btn sage" type="button" data-copy-order>Copy Order & Open Messenger</button><button class="mini-btn" type="button" data-cancel-order>Cancel</button></div><p class="order-help">Your order details will be copied. In Messenger, paste the message and send it to Babyworld to confirm your order.</p></div>';
     document.body.appendChild(orderModal);
-    let activeOrderProduct=null, selectedColor='', selectedSize='', selectedSet='';
-    function closeOrder(){orderModal.classList.remove('open');activeOrderProduct=null;}
+    let activeOrderProduct=null, selectedColor='', selectedSize='', selectedSet='', orderReturnScrollY=0;
+    function closeOrder(restorePosition=false){orderModal.classList.remove('open');activeOrderProduct=null;if(restorePosition){window.scrollTo({top:orderReturnScrollY,left:0,behavior:'instant'});}}
     orderModal.querySelector('.order-close').addEventListener('click',closeOrder);
     orderModal.querySelector('[data-cancel-order]').addEventListener('click',closeOrder);
     orderModal.addEventListener('click',event=>{if(event.target===orderModal)closeOrder();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeOrder();closeCart();}});
     function openOrder(button,mode='single'){
       const product=button.closest('.product'),info=product.querySelector('.product-info');
-      orderMode=mode;activeOrderProduct=product;selectedColor='';selectedSize='';selectedSet='';
+      orderReturnScrollY=window.scrollY;orderMode=mode;activeOrderProduct=product;selectedColor='';selectedSize='';selectedSet='';
       orderModal.querySelector('.order-product-name').textContent=info.querySelector('h3')?.textContent||'Babyworld product';
       orderModal.querySelector('.order-product-sku').textContent=info.querySelector('.sku')?.textContent||'';
       orderModal.querySelector('#order-quantity').value='1';orderModal.querySelector('#order-notes').value='';
@@ -286,7 +286,7 @@
       if(!activeOrderProduct.querySelector('.cotsheet-color')&&!activeOrderProduct.querySelector('.set-option')&&activeOrderProduct.querySelectorAll('.product-photo img').length>1&&!selectedColor){error.textContent='Please choose a color.';return;}
       const info=activeOrderProduct.querySelector('.product-info');
       const item={title:info.querySelector('h3')?.textContent||'Babyworld product',sku:info.querySelector('.sku')?.textContent||'',color:selectedColor,size:selectedSize,set:selectedSet,quantity,notes:orderModal.querySelector('#order-notes').value.trim()};
-      if(orderMode==='cart'){cartItems.push(item);renderCart();closeOrder();return;}
+      if(orderMode==='cart'){cartItems.push(item);renderCart();closeOrder(true);return;}
       const message=['Hi Babyworld! I would like to order:','Product: '+item.title,item.sku,item.color?'Color: '+item.color:'',item.size?'Size: '+item.size:'',item.set?'Set: '+item.set:'','Quantity: '+item.quantity,item.notes?'Other details: '+item.notes:'','Please confirm availability and total price. Thank you!'].filter(Boolean).join('\n');
       let copied=false;
       try{await navigator.clipboard.writeText(message);copied=true;}catch(e){const fallback=document.createElement('textarea');fallback.value=message;fallback.style.position='fixed';fallback.style.opacity='0';document.body.appendChild(fallback);fallback.select();try{copied=document.execCommand('copy');}catch(err){}fallback.remove();}
