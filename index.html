@@ -61,6 +61,14 @@
       .mats-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:900px;margin:0 auto}.mats-feature-grid .product-photo{height:290px;padding:18px}.mats-feature-grid .product-photo img{width:100%;height:100%;max-width:100%;max-height:255px;object-fit:contain}.geomats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1160px}.leafmats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:850px}.leafmats-grid .product-photo{height:290px;padding:18px}.leafmats-grid .product-photo img{width:100%;height:100%;max-width:100%;max-height:255px;object-fit:contain}.geomats-grid .product-photo{height:260px;padding:16px}.geomats-grid .product-photo img{width:100%;height:100%;max-width:100%;max-height:230px;object-fit:contain}
     @media(max-width:800px){.geomats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.mats-feature-grid,.geomats-grid,.leafmats-grid{grid-template-columns:1fr;gap:14px}.mats-feature-grid .product-photo{height:240px;padding:14px}.geomats-grid .product-photo{height:230px;padding:14px}.geomats-grid .product-photo img{max-height:205px}}
+
+    /* Consistent product card image sizing and action alignment */
+    .product>.product-info{display:flex;flex-direction:column;flex:1 1 auto;min-height:190px}
+    .product>.product-info>.product-bottom{margin-top:auto;padding-top:14px;align-self:flex-start}
+    .product-photo:not(.pair):not(.triple):not(.sets):not(.easy-grip-gallery):not(.cotsheet-gallery):not(.toy-variants)>img{max-width:90%;max-height:90%;object-fit:contain}
+    .product-photo:not(.pair):not(.triple):not(.sets):not(.easy-grip-gallery):not(.cotsheet-gallery):not(.toy-variants)>img[style*="height:100%"]{width:auto!important;height:auto!important;max-width:90%;max-height:90%;object-fit:contain;padding:0!important}
+    .product-photo.pair>img,.product-photo.triple>img{max-height:100%;object-fit:contain}
+    @media(max-width:600px){.product>.product-info{min-height:180px}.product>.product-info>.product-bottom{padding-top:12px}}
 </style>
 </head>
 <body>
